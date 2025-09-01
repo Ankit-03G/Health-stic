@@ -1,0 +1,175 @@
+{
+  "name": "Appointment_Booking_Call",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "tallyforms",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -272,
+        -128
+      ],
+      "id": "30e69953-82bf-44a8-8e1a-f2b1d1649f01",
+      "name": "Webhook",
+      "webhookId": "5593ad83-8af0-4f39-8d7e-cbe836f51272"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1xTgg95tZ3rjp1SL42mpgjz0YvUp7ZhhT0KVvS18dN9U",
+          "mode": "list",
+          "cachedResultName": "Calling Agent",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1xTgg95tZ3rjp1SL42mpgjz0YvUp7ZhhT0KVvS18dN9U/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1xTgg95tZ3rjp1SL42mpgjz0YvUp7ZhhT0KVvS18dN9U/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Full Name": "={{ $json.body.name }}",
+            "Phone Number": "={{ $json.body.phone }}",
+            "Email": "={{ $json.body.email }}",
+            "Status": "Not Called"
+          },
+          "matchingColumns": [
+            "Full Name"
+          ],
+          "schema": [
+            {
+              "id": "Full Name",
+              "displayName": "Full Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Phone Number",
+              "displayName": "Phone Number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        -48,
+        -128
+      ],
+      "id": "687e4c7f-7584-48cb-bf0a-268c46dcc51b",
+      "name": "Append or update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "di6XG50uo1tRKbDM",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.vapi.ai/call",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer fb7c0a41-abea-4480-acc9-9e55de0c489a"
+            },
+            {
+              "name": "Content-type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={\n  \"assistantId\": \"7899533b-6f88-4bad-b6d5-37f033a9f36c\",\n  \"phoneNumberId\": \"e97febb0-de3c-41e2-a561-87a8e92c0581\",\n  \"customer\": {\n    \"name\": \"{{ $json['Full Name'] }}\",\n    \"number\": \"{{ $json['Phone Number'] }}\"\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        176,
+        -128
+      ],
+      "id": "bd177f2d-11fd-4131-8b0f-b41583e202fd",
+      "name": "HTTP Request"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append or update row in sheet": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "c4e13fda-4581-40cb-9c14-358ff046cae3",
+  "meta": {
+    "instanceId": "fe6495e6afefb63368a2ff6c24a2bd136eddf9cc913f9c0ac1b5c05c9489f6d2"
+  },
+  "id": "jCR8AJwBcdKVWkBd",
+  "tags": []
+}

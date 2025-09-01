@@ -1,0 +1,366 @@
+{
+  "name": "Medicine_Reminder_Schedule",
+  "nodes": [
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.vapi.ai/call",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer fb7c0a41-abea-4480-acc9-9e55de0c489a"
+            },
+            {
+              "name": "Content-type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={\n  \"assistantId\": \"ded00b46-0a0f-4019-8d4b-497bbe162035\",\n  \"phoneNumberId\": \"e97febb0-de3c-41e2-a561-87a8e92c0581\",\n  \"customer\": {\n    \"name\": \"{{ $json['Patient Name '] }} {{ $json['Name of Medicine'] }}\",\n    \"number\": \"+91{{ $json['Phone Number'] }}\"\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        336,
+        -464
+      ],
+      "id": "d13855ca-515a-4851-9ee8-7019c164ca84",
+      "name": "HTTP Request",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "=*/1 * * * *\n"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -768,
+        -304
+      ],
+      "id": "df5a7958-ca2c-4631-8034-16faed6af32c",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1DtJkxpvfUpjRpLlOtuErS6AkqZnqxkuyAuLEbKMOyiI",
+          "mode": "list",
+          "cachedResultName": "Medicine info 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1DtJkxpvfUpjRpLlOtuErS6AkqZnqxkuyAuLEbKMOyiI/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1DtJkxpvfUpjRpLlOtuErS6AkqZnqxkuyAuLEbKMOyiI/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -544,
+        -304
+      ],
+      "id": "40c7925d-c97a-4628-ad60-fb3001dfce27",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "di6XG50uo1tRKbDM",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Current time in IST\nconst now = new Date();\nconst options = { hour: '2-digit', minute: '2-digit', hour12: true, timeZone: 'Asia/Kolkata' };\nconst currentTimeStr = now.toLocaleString('en-US', options); // e.g. \"10:14 AM\"\n\n// Reminder time string from Sheet (e.g. \"10:15 AM\")\nconst reminderTimeStr = $json['Start time of medicine'].trim();\n\n// Convert both to Date objects on today's date\nfunction parseTime(timeStr) {\n  const today = new Date();\n  const [time, modifier] = timeStr.split(\" \");\n  let [hours, minutes] = time.split(\":\");\n  \n  hours = parseInt(hours, 10);\n  minutes = parseInt(minutes, 10);\n\n  if (modifier === \"PM\" && hours < 12) hours += 12;\n  if (modifier === \"AM\" && hours === 12) hours = 0;\n\n  const dateObj = new Date(today.getFullYear(), today.getMonth(), today.getDate(), hours, minutes, 0);\n  return dateObj;\n}\n\nconst reminderTime = parseTime(reminderTimeStr);\nconst currentTime = parseTime(currentTimeStr);\n\n// 5-minute window check\nconst fiveMinBefore = new Date(reminderTime.getTime() - 5 * 60 * 1000);\n\nif (currentTime >= fiveMinBefore && currentTime <= reminderTime) {\n  return [{ json: { result: \"True\" } }];\n} else {\n  return [{ json: { result: \"False\" } }];\n}\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -320,
+        -304
+      ],
+      "id": "66c79164-1be7-43be-b399-9c00356546dd",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a89121f0-d16e-4f29-a328-5beb6243ebaf",
+              "leftValue": "={{ $json.result }}",
+              "rightValue": "True",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -96,
+        -304
+      ],
+      "id": "c82a5cad-7d4a-40ba-b78d-4cc7212c74e8",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1DtJkxpvfUpjRpLlOtuErS6AkqZnqxkuyAuLEbKMOyiI",
+          "mode": "list",
+          "cachedResultName": "Medicine info 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1DtJkxpvfUpjRpLlOtuErS6AkqZnqxkuyAuLEbKMOyiI/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1DtJkxpvfUpjRpLlOtuErS6AkqZnqxkuyAuLEbKMOyiI/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        96,
+        -464
+      ],
+      "id": "a6304b8a-07a1-4828-b505-14921b00c18e",
+      "name": "Get row(s) in sheet1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "di6XG50uo1tRKbDM",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1DtJkxpvfUpjRpLlOtuErS6AkqZnqxkuyAuLEbKMOyiI",
+          "mode": "list",
+          "cachedResultName": "Medicine info 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1DtJkxpvfUpjRpLlOtuErS6AkqZnqxkuyAuLEbKMOyiI/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1DtJkxpvfUpjRpLlOtuErS6AkqZnqxkuyAuLEbKMOyiI/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Status": "Done",
+            "Patient Name ": "=",
+            "Phone Number": "={{ $json.results[0].customer.number }}"
+          },
+          "matchingColumns": [
+            "Phone Number"
+          ],
+          "schema": [
+            {
+              "id": "Patient Name ",
+              "displayName": "Patient Name ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Name of Medicine",
+              "displayName": "Name of Medicine",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Start time of medicine",
+              "displayName": "Start time of medicine",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Number of dose per day",
+              "displayName": "Number of dose per day",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Duration Between Medicines",
+              "displayName": "Duration Between Medicines",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Phone Number",
+              "displayName": "Phone Number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        560,
+        -464
+      ],
+      "id": "edecdc43-2167-4042-9191-d457c14ffd5c",
+      "name": "Append or update row in sheet1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "di6XG50uo1tRKbDM",
+          "name": "Google Sheets account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Get row(s) in sheet1": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "b7c6f657-9a63-4600-8246-2babdbd11561",
+  "meta": {
+    "instanceId": "fe6495e6afefb63368a2ff6c24a2bd136eddf9cc913f9c0ac1b5c05c9489f6d2"
+  },
+  "id": "uGlYTgCBdi0iuRNK",
+  "tags": []
+}

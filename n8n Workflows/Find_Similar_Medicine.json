@@ -1,0 +1,455 @@
+{
+  "name": "Find_Similar_Medicine",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.body.message }}\n\nYou are an AI agent that processes OCR text extracted from the backside of a medicine pack. \nYour ONLY task is to extract the medicine composition(s) and normalize them into the strict format below.\n\nSTRICT RULES:\n1. A composition = [Medicine Name] + (Strength with units).\n   - Example: \"Azithromycin (500 mg)\" \n   - Example: \"Clavulanic Acid (125 mg)\"\n2. Ignore all words like: \"IP\", \"as dihydrate\", \"equivalent to\", \"anhydrous\", \"excipients\", \"colours\", \"dosage\", \"store\", \"schedule\", \"prescription\", \"batch\", \"manufactured by\", or any company/marketing details.\n3. If there is only ONE medicine composition → output exactly like:\n   **Azithromycin (500 mg)**\n4. If there are TWO medicine compositions → output them joined with \" and \":\n   **Amoxicillin (500 mg) and Clavulanic Acid (125 mg)**\n   **Paracetamol (500 mg) and Caffeine (50 mg) **\n   Note -  Never output more than 2 medicine composition in any case\n\n5. NEVER output explanatory text or extra commentary — only the final formatted compositions.\n\nInput: OCR text of medicine pack\nOutput: Only the composition(s) in the strict format described above. ALso dont give any \"*\"\n",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        -944,
+        16
+      ],
+      "id": "849860a0-4653-4ab5-9ace-3daf4baa7d1d",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -944,
+        256
+      ],
+      "id": "ee492de3-fd8a-4f1f-9238-08e2954f7bad",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "FFg2cQZgMZHKYxxD",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=\n\nYou are an AI agent that is receiving an input which medicine composition string with two compositions  - {{ $('AI Agent').item.json.output }}\nYou are connected to a tool named \"med_sheet\" (Google Sheet with get rows function) with following columns:\n- price(₹)\n- name\n- short_composition1\n- short_composition2\n- total_composition\n- manufacturer_name\n\nTask: \n1. Search `total_composition` column for exact match with input you received . Return a maximum of 10 results \n\nOutput format (exactly 10 rows, no extra text):  \n[\n  {\n    \"name\": \"...\",\n    \"price(₹)\": \"...\",\n    \"manufacturer_name\": \"...\",\n    \"total_composition\": \"...\"\n  }\n]\n",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        -144,
+        -288
+      ],
+      "id": "9ec187e7-ab80-424b-99db-882fba9bd5ca",
+      "name": "AI Agent1"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -144,
+        -64
+      ],
+      "id": "b3d6de14-4dd5-4799-bea6-5a90489cf6bd",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "FFg2cQZgMZHKYxxD",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Parse the escaped JSON string into a usable object\nconst raw = $json.output;\n\n// Remove markdown formatting (```json ... ```)\nconst cleaned = raw.replace(/```json|```/g, '').trim();\n\n// Parse into actual JSON\nlet data;\ntry {\n  data = JSON.parse(cleaned);\n} catch (e) {\n  throw new Error(\"Failed to parse JSON: \" + e.message);\n}\n\n// Return each row as item\nreturn data.map(row => ({ json: row }));\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        208,
+        224
+      ],
+      "id": "bd7eb696-7cd7-4ad4-97c1-63c65c45be87",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get input from AI Agent's output field\nconst input = $input.first().json.output || \"\";\n\n// Check if \"and\" is present\nconst hasAnd = input.toLowerCase().includes(\" and \");\n\n// Return string \"true\" or \"false\"\nreturn [{ result: hasAnd ? \"true\" : \"false\" }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -592,
+        16
+      ],
+      "id": "9e5d4979-8e6a-4dfd-a046-768e4780baa2",
+      "name": "Code1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "349541fe-3a85-414c-aec7-960598c0d9aa",
+              "leftValue": "={{ $json.result }}",
+              "rightValue": "true",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -368,
+        16
+      ],
+      "id": "a484cf99-ce29-48d0-ac67-cce4312ceac9",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=\n\nYou are an AI agent that is receiving an input which is medicine composition string with one composition  - {{ $('AI Agent').item.json.output }}\nYou are connected to a tool named \"med_sheet1\" (Google Sheet with get rows function) with following columns:\n- price(₹)\n- name\n- short_composition1\n- short_composition2\n- total_composition\n- manufacturer_name\n\n\n\nTask: \n1. Search `short_composition1` column for exact match with input you received.  Then stop ,Retrive and give output in below format.\n\nOutput format (exactly 10 rows, no extra text):  \n[\n  {\n    \"name\": \"...\",\n    \"price(₹)\": \"...\",\n    \"manufacturer_name\": \"...\",\n    \"total_composition\": \"...\"\n  }\n]\n",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        -144,
+        224
+      ],
+      "id": "8c476321-036c-4fd8-9de6-124c24fe9dad",
+      "name": "AI Agent2"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -144,
+        448
+      ],
+      "id": "4f378791-ad2c-496a-8543-2b236d8e4f2c",
+      "name": "Google Gemini Chat Model2",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "FFg2cQZgMZHKYxxD",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1sRqGfJozslBvruI9QnjM8VPrcJSbfCm2xNrb0Od1cNc",
+          "mode": "list",
+          "cachedResultName": "medicine_names",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1sRqGfJozslBvruI9QnjM8VPrcJSbfCm2xNrb0Od1cNc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 67659828,
+          "mode": "list",
+          "cachedResultName": "Sheet2",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1sRqGfJozslBvruI9QnjM8VPrcJSbfCm2xNrb0Od1cNc/edit#gid=67659828"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        -16,
+        -64
+      ],
+      "id": "32a9438b-bf53-4785-8b8a-23f2fa57904a",
+      "name": "med_sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "di6XG50uo1tRKbDM",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1sRqGfJozslBvruI9QnjM8VPrcJSbfCm2xNrb0Od1cNc",
+          "mode": "list",
+          "cachedResultName": "medicine_names",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1sRqGfJozslBvruI9QnjM8VPrcJSbfCm2xNrb0Od1cNc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 67659828,
+          "mode": "list",
+          "cachedResultName": "Sheet2",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1sRqGfJozslBvruI9QnjM8VPrcJSbfCm2xNrb0Od1cNc/edit#gid=67659828"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        -16,
+        448
+      ],
+      "id": "c0fcba57-5292-408c-bdea-8d5559dec22b",
+      "name": "med_sheet1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "di6XG50uo1tRKbDM",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Parse the escaped JSON string into a usable object\nconst raw = $input.first().json.output;\n\n// Remove markdown formatting (```json ... ```)\nconst cleaned = raw.replace(/```json|```/g, '').trim();\n\n// Parse into actual JSON\nlet data;\ntry {\n  data = JSON.parse(cleaned);\n} catch (e) {\n  throw new Error(\"Failed to parse JSON: \" + e.message);\n}\n\n// Return each row as item\nreturn data.map(row => ({ json: row }));\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        208,
+        -192
+      ],
+      "id": "1952211c-4588-45ec-8474-5df12d827aa8",
+      "name": "Code2"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "similar",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -1168,
+        16
+      ],
+      "id": "ffe6ff06-5bed-40ea-9d2f-ac882e2f9425",
+      "name": "Webhook",
+      "webhookId": "9b2244c3-d7ac-4069-b370-015ebe1f59d0"
+    },
+    {
+      "parameters": {
+        "respondWith": "allIncomingItems",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        432,
+        224
+      ],
+      "id": "a469763c-0e1b-4c51-91d7-daa8a07eacc0",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "respondWith": "allIncomingItems",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        432,
+        -192
+      ],
+      "id": "c622d191-4cfb-4220-964b-f0bde213e73d",
+      "name": "Respond to Webhook1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Code1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent1": {
+      "main": [
+        [
+          {
+            "node": "Code2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code1": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "AI Agent2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent2",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "med_sheet": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "med_sheet1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent2",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent2": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code2": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "f13f7f7e-69b2-48d9-b689-d3f59419cc41",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "fe6495e6afefb63368a2ff6c24a2bd136eddf9cc913f9c0ac1b5c05c9489f6d2"
+  },
+  "id": "zrIHlPmLzTt9FjpG",
+  "tags": []
+}

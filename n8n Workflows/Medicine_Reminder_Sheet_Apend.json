@@ -1,0 +1,184 @@
+{
+  "name": "Medicine_Reminder_Sheet_Apend",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "tallyforms",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -640,
+        -272
+      ],
+      "id": "70ebd19d-cbcb-4649-aa6f-9434cfbf111e",
+      "name": "Webhook",
+      "webhookId": "5593ad83-8af0-4f39-8d7e-cbe836f51272"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Input expected from Tally form webhook\n// Example: \n// {\n//   \"patientName\": \"Ankit\",\n//   \"medicineName\": \"Paracetamol\",\n//   \"startTime\": \"10:00 AM\",\n//   \"numDosages\": \"3\",\n//   \"intervalHours\": \"5\",\n//   \"phone\": \"91879...\",\n//   \"dosage\": \"2 tablets\"\n// }\n\n// Normalize time into consistent AM/PM format\nfunction normalizeTime(timeStr) {\n  let date = new Date(`1970-01-01 ${timeStr}`);\n  return date.toLocaleTimeString(\"en-US\", {\n    hour: \"2-digit\",\n    minute: \"2-digit\",\n    hour12: true\n  });\n}\n\n// Parse input fields\nconst startTimeStr = $input.first().json.body.startTime;      // \"10:00 AM\"\nconst numDosages = parseInt($input.first().json.body.dosageCount, 10);  // e.g. 3\nconst intervalHours = parseInt($input.first().json.body.interval, 10); // e.g. 5\n\n// Convert start time into Date object (base date doesn't matter)\nlet startDate = new Date(`1970-01-01 ${startTimeStr}`);\n\n// Build results\nconst results = [];\n\nfor (let i = 0; i < numDosages; i++) {\n  // Each dose time = start + (interval * i)\n  let doseTime = new Date(startDate.getTime() + i * intervalHours * 60 * 60 * 1000);\n  \n  // Format into AM/PM\n  let formatted = doseTime.toLocaleTimeString(\"en-US\", {\n    hour: \"2-digit\",\n    minute: \"2-digit\",\n    hour12: true\n  });\n\n  results.push({\n    json: {\n      patientName:$input.first().json.body.patientName ,\n      medicineName:$input.first().json.body.medicineName,\n      dosage: $input.first().json.body.dosageCount,\n      time: formatted,\n      intervalHours: intervalHours,\n      numDosages: numDosages,\n      phone: $input.first().json.body.phone\n    }\n  });\n}\n\nreturn results;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -352,
+        -272
+      ],
+      "id": "92a12170-6215-4d9b-b62b-81d2f6b6c98f",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1DtJkxpvfUpjRpLlOtuErS6AkqZnqxkuyAuLEbKMOyiI",
+          "mode": "list",
+          "cachedResultName": "Medicine info 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1DtJkxpvfUpjRpLlOtuErS6AkqZnqxkuyAuLEbKMOyiI/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1DtJkxpvfUpjRpLlOtuErS6AkqZnqxkuyAuLEbKMOyiI/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Patient Name ": "={{ $json.patientName }}",
+            "Name of Medicine": "={{ $json.medicineName }}",
+            "Start time of medicine": "={{ $json.time }}",
+            "Number of dose per day": "={{ $json.numDosages }}",
+            "Duration Between Medicines": "={{ $json.intervalHours }}",
+            "Phone Number": "={{ $json.phone }}",
+            "Status": "Left"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Patient Name ",
+              "displayName": "Patient Name ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Name of Medicine",
+              "displayName": "Name of Medicine",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Start time of medicine",
+              "displayName": "Start time of medicine",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Number of dose per day",
+              "displayName": "Number of dose per day",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Duration Between Medicines",
+              "displayName": "Duration Between Medicines",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Phone Number",
+              "displayName": "Phone Number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -112,
+        -272
+      ],
+      "id": "13532421-8d79-40a3-92d6-5ff8d2c18b9b",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "di6XG50uo1tRKbDM",
+          "name": "Google Sheets account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "a1b8439c-ac13-4b84-85f0-a6f9c4ba3c59",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "fe6495e6afefb63368a2ff6c24a2bd136eddf9cc913f9c0ac1b5c05c9489f6d2"
+  },
+  "id": "b7GfnrXzRYBoA6bb",
+  "tags": []
+}

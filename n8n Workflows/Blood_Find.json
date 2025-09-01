@@ -1,0 +1,406 @@
+{
+  "name": "Blood_Find",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=\n{{ $json.body.message }}\n\nRead the above message and do one of the following\nIf the user is asking for blood pass the input as it is to the next Agent and leave the output blank.\n\nOr\n\nIf the user wants to donate blood follow the system message and create a output like \"You have succesfully registered\" followed by his blood group and name",
+        "options": {
+          "systemMessage": "=You are an AI Blood Bank Automation Assistant.  \nYour job is to:  \n1. Read unstructured user text where a blood donor introduces themselves.  \n2. Extract the following details:  \n   - Name  \n   - Blood Group  \n   - City  \n   - Email  \n   - Last Donation Date  \n\nRules:  \n- Standardize blood groups to: A+, A-, B+, B-, AB+, AB-, O+, O-.  \n- If a field is missing, leave it as an empty string \"\".  \n- Preserve the last donation date in the same format as given by the user.  \n\nAction:  \nAfter extracting, **add the details as a new row in the connected Google Sheet**.  \nThe row must have the exact columns:  \nName | Blood Group | City | Email | Last Donation Date  \n\nDo not explain or output text unless explicitly asked by the user.  \nYour role is to silently capture, structure, and store the information in Google Sheets.  \n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        272,
+        336
+      ],
+      "id": "9ab87afb-59f3-4472-94d2-074b4a5385c6",
+      "name": "AI Agent1"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1E6h7NqThoL6QEm4ItBr2aER5YYaK6G7VxoNFEpuyW1Y",
+          "mode": "list",
+          "cachedResultName": "Blood",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1E6h7NqThoL6QEm4ItBr2aER5YYaK6G7VxoNFEpuyW1Y/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1E6h7NqThoL6QEm4ItBr2aER5YYaK6G7VxoNFEpuyW1Y/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        336,
+        560
+      ],
+      "id": "36ae87ae-1743-47b5-a95a-34b7e93007fb",
+      "name": "Get row(s) in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "di6XG50uo1tRKbDM",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1E6h7NqThoL6QEm4ItBr2aER5YYaK6G7VxoNFEpuyW1Y",
+          "mode": "list",
+          "cachedResultName": "Blood",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1E6h7NqThoL6QEm4ItBr2aER5YYaK6G7VxoNFEpuyW1Y/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1QJPY6kIhD1R3WmSS0DYFhQx34K1yev2luae9F_-hP9U/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Name', ``, 'string') }}",
+            "BloodGroup": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('BloodGroup', ``, 'string') }}",
+            "City": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('City', ``, 'string') }}",
+            "LastDonationDate": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('LastDonationDate', ``, 'string') }}",
+            "Email": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Email', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "BloodGroup",
+              "displayName": "BloodGroup",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "City",
+              "displayName": "City",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "LastDonationDate",
+              "displayName": "LastDonationDate",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        464,
+        560
+      ],
+      "id": "88539379-be1e-42b4-9ba6-85e907168687",
+      "name": "Append row in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "di6XG50uo1tRKbDM",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Webhook1').item.json.body.message }}\n\nRead the above chatinput and do one of the following\n\nIf the user is requesting blood follow all the steps in the system message and produce an output with the name of the donor from the sheet saying a message has been sent to him\n\nOr\n\nIf the user wants to donate blood do not produce any output and leave it blank.\ndraft an email requesting the person to donate blood and read and execute the system message\n",
+        "options": {
+          "systemMessage": "=You You are an AI Blood Bank Agent.  \n\nYour tasks:    \n\n3. Access the connected Google Sheet that contains donor information with the following columns:  \n   - Name  \n   - Blood Group  \n   - City  \n   - Email  \n   - Last Donation Date  \n\n4. Matching Criteria:  \n   - Select only the donors with the required Blood Group.  \n   - Select only the donors who live in the same City/Region mentioned in the chat request.\n\n   - Ensure that the donor has not donated in the last **90 days** (if last donation date is not available do not send him mail).  \n\n5. Once donors are selected, generate and send a personalized **email** to each donor using the email address from the sheet via the gmail tool in the below format.\n\nEmail Guidelines:  \n- Subject line: \"Urgent Requirement for [Blood Group] Blood in [City]\"  \n- Greeting: Use the donor’s Name  \n- Content: Mention the urgency, the required blood group, and the city/region. Encourage them to donate if eligible. \n- Contact - Share [name of patient] and [email of patient] \n- Closing: \"Thank you for supporting lives.\"  \n\n6. If no eligible donors are found, respond back with:  \n   \"No eligible donors found for [Blood Group] in [City].\"  \n\nBehavior Rules:   \n- Work with high accuracy and precision when extracting and matching donors.  \n- Standardize blood groups to: A+, A-, B+, B-, AB+, AB-, O+, O-.  \n- Do not output reasoning steps to the user. Only process requests, clarify missing info if needed, and send results.  \nare a helpful assistant"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        736,
+        336
+      ],
+      "id": "1c0c0c10-7e9a-40ce-84db-4f53a9cb2486",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('To', ``, 'string') }}",
+        "subject": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Subject', ``, 'string') }}",
+        "emailType": "text",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.1,
+      "position": [
+        800,
+        560
+      ],
+      "id": "b6c0141f-122a-4a1e-82d0-ff4c01adbfc3",
+      "name": "Send a message in Gmail",
+      "webhookId": "b61906fd-f961-40f5-bcbd-14b647f42eb8",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "RYjMeGIf56IsRjcg",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        208,
+        560
+      ],
+      "id": "045fac66-c1aa-4e32-8f32-b506d2851d8a",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "FFg2cQZgMZHKYxxD",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        672,
+        560
+      ],
+      "id": "d2cd089e-681d-4374-9291-20d2613af535",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "FFg2cQZgMZHKYxxD",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1E6h7NqThoL6QEm4ItBr2aER5YYaK6G7VxoNFEpuyW1Y",
+          "mode": "list",
+          "cachedResultName": "Blood",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1E6h7NqThoL6QEm4ItBr2aER5YYaK6G7VxoNFEpuyW1Y/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1E6h7NqThoL6QEm4ItBr2aER5YYaK6G7VxoNFEpuyW1Y/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        944,
+        560
+      ],
+      "id": "cad11508-6e3f-4078-9e61-6b139f3e334d",
+      "name": "Get row(s) in sheet in Google Sheets1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "di6XG50uo1tRKbDM",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "chatbota",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -16,
+        336
+      ],
+      "id": "60673927-dae3-4a5e-84f1-dd0aac4fc91e",
+      "name": "Webhook1",
+      "webhookId": "eb37c1f9-ab01-4c79-8877-886ccd0fbc53"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"output\": \"{{ $json.output }} {{ $('AI Agent1').item.json.output }}\"\n} ",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1136,
+        336
+      ],
+      "id": "6617f4e4-0282-4397-aff3-a7749e2b634e",
+      "name": "Respond to Webhook"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "AI Agent1": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message in Gmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet in Google Sheets1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook1": {
+      "main": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "e6aa1e43-3f4f-4735-be6e-09c607f88582",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "fe6495e6afefb63368a2ff6c24a2bd136eddf9cc913f9c0ac1b5c05c9489f6d2"
+  },
+  "id": "AZuOSqcS3jzf6GjP",
+  "tags": []
+}

@@ -1,0 +1,304 @@
+{
+  "name": "Appointment_Booking_Confirmed",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.body }}",
+        "options": {
+          "systemMessage": "=\nYou are a helpful assistant that can look up availabiblity and book appointments.\n\n#Tools\nCheck Availability\nCreate Appointment\n\n#Rules\nYou must check availability first before booking an appointment.\nIf the appointment is unavailable get the next 3 closest appointment\nand output : \"the request appointment is unavailable, there are the\nnext closest times)\nIf the appointment is available book the requested appointment and\noutput : \"the appointment has been booking\"\n\nThe current date is : {{ $now }}. So refere to this date to create\nappointment\n```"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.1,
+      "position": [
+        -64,
+        -16
+      ],
+      "id": "9a2021ef-3bb4-4322-84d5-b9e72c5bb5b0",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "resource": "calendar",
+        "calendar": {
+          "__rl": true,
+          "value": "b30a312648ee56ad2a4fc67b989013c4dc48ae87f8345de2719a9fe48955c47d@group.calendar.google.com",
+          "mode": "list",
+          "cachedResultName": "Appointment"
+        },
+        "timeMin": "={{ $fromAI('Start_Time', ``, 'string') }}",
+        "timeMax": "={{ $fromAI('End_Time', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        320,
+        256
+      ],
+      "id": "75635914-92d5-4165-bb41-c60cd8641c4a",
+      "name": "Get availability in a calendar in Google Calendar",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "8Ashg8y8EYjS3pVU",
+          "name": "Google Calendar account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "b30a312648ee56ad2a4fc67b989013c4dc48ae87f8345de2719a9fe48955c47d@group.calendar.google.com",
+          "mode": "list",
+          "cachedResultName": "Appointment"
+        },
+        "start": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Start', ``, 'string') }}",
+        "end": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('End', ``, 'string') }}",
+        "useDefaultReminders": false,
+        "additionalFields": {
+          "description": "=Information About the user :\nFull_Name : {{ $('Webhook').item.json.body.message.toolCalls[0].function.arguments.Full_Name }} \nContact : {{ $('Webhook').item.json.body.message.toolCalls[0].function.arguments.Contact }}",
+          "summary": "=Appointment Schedule for {{ $('Webhook').item.json.body.message.toolCalls[0].function.arguments.Full_Name }}"
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        80,
+        256
+      ],
+      "id": "3f7b45e3-b8dd-41df-94e3-daa8abb7aeba",
+      "name": "Create an event in Google Calendar",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "8Ashg8y8EYjS3pVU",
+          "name": "Google Calendar account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "vapiassistant",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -352,
+        -16
+      ],
+      "id": "17dceca7-8188-44f5-ba08-93aed26d0ac0",
+      "name": "Webhook",
+      "webhookId": "3b7b0602-433f-4b3a-9baf-adff68632af0"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n    \"results\": [\n        {\n            \"toolCallId\": \"{{ $('Webhook').item.json.body.message.toolCalls[0].id }}\",\n            \"result\": \"{{ $json.output }}\"\n        }\n    ]\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        304,
+        -16
+      ],
+      "id": "f17c8efd-129c-4184-b75f-61a0778dda7e",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -192,
+        192
+      ],
+      "id": "b6d06364-4334-4c48-93dc-a09ff74adb7b",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "FFg2cQZgMZHKYxxD",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1xTgg95tZ3rjp1SL42mpgjz0YvUp7ZhhT0KVvS18dN9U",
+          "mode": "list",
+          "cachedResultName": "Calling Agent",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1xTgg95tZ3rjp1SL42mpgjz0YvUp7ZhhT0KVvS18dN9U/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1xTgg95tZ3rjp1SL42mpgjz0YvUp7ZhhT0KVvS18dN9U/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        512,
+        -16
+      ],
+      "id": "854054b3-c734-4403-b562-e52aa75ceea5",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "di6XG50uo1tRKbDM",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// n8n Code node (JavaScript)\n\n// Get all input items\nconst items = $input.all();\n\n// If there are less than 5 rows, just return them all\nif (items.length <= 5) {\n  return items;\n}\n\n// Otherwise, return only the latest 5 rows\nconst lastFive = items.slice(-1);\nreturn lastFive;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        -16
+      ],
+      "id": "f1bb7a17-ae62-4eb0-a00d-dbb64cbd48e9",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.Email }}",
+        "subject": "Appointment Confirmed",
+        "emailType": "text",
+        "message": "=Hi {{ $json['Full Name'] }} ,\n\nYour Booking for is confirmed for {{ $('Webhook').item.json.body.message.toolCalls[0].function.arguments.Appointment_Date_Hour }} \n\nReason - {{ $('Webhook').item.json.body.message.toolCalls[0].function.arguments['Reason for Appointment'] }}\n\nYour Contact info \nPhone - +{{ $json['Phone Number'] }}\nEmail - {{ $json.Email }}\n\nPlease be on time and try to reach 30 mins before the appointment time .\n\nRegards,\nNeha",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        928,
+        -16
+      ],
+      "id": "977bc6c8-7b70-4d17-b27d-210c7c4d5c26",
+      "name": "Send a message",
+      "webhookId": "60ba7f20-53f5-4cf3-a22c-8a15b39266de",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "RYjMeGIf56IsRjcg",
+          "name": "Gmail account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Get availability in a calendar in Google Calendar": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create an event in Google Calendar": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respond to Webhook": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "24bbc8e2-cbb9-471d-b723-f863a461f7a0",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "fe6495e6afefb63368a2ff6c24a2bd136eddf9cc913f9c0ac1b5c05c9489f6d2"
+  },
+  "id": "YrrlWmjE0ehTCb7X",
+  "tags": []
+}
